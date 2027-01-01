@@ -1,6 +1,6 @@
-# Personal iOS builder template; use a private repository and one complete Windows game ZIP.
+# Personal iOS builder template; public and private repositories are supported.
 # Supply only your own compatible Steam files through authorized private input links.
-# The IPA is returned as a private GitHub Actions artifact. Never publish game data or builds.
+# Public repository logs and IPA artifacts may be accessible to anyone. Never commit game data.
 name: Build Megabonk iOS
 
 
@@ -158,18 +158,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Require a private repository
+      - name: Confirm repository visibility
         env:
           REPO_VISIBILITY_TOKEN: ${{ github.token }}
           INITIAL_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
+          if [ "$INITIAL_PRIVATE" != "true" ] && [ "$INITIAL_PRIVATE" != "false" ]; then
+            echo "::error::Could not confirm repository visibility from the workflow event. Stopping."
+            exit 1
           fi
           curl -fsS --retry 2 -H "Authorization: Bearer $REPO_VISIBILITY_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY" |
-            python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r.get("private") is True and r.get("visibility")=="private" else 1)' ||
-            { echo "::error::Could not confirm repository is currently private. Stopping."; exit 1; }
+            python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if (r.get("private") is True and r.get("visibility")=="private") or (r.get("private") is False and r.get("visibility")=="public") else 1)' ||
+            { echo "::error::Could not confirm repository is currently public or private. Stopping."; exit 1; }
 
       
       - name: Fetch pinned iOS feature source
@@ -2047,21 +2050,21 @@ jobs:
     runs-on: ${{ inputs.mac_runner }}
     timeout-minutes: 360
     steps:
-      - name: Require a private repository
+      - name: Confirm repository visibility
         env:
           REPO_VISIBILITY_TOKEN: ${{ github.token }}
           INITIAL_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
-          if [ "$INITIAL_PRIVATE" != "true" ]; then
-            echo "::error::This workflow is restricted to private repositories. Create your own private repository first."
+          if [ "$INITIAL_PRIVATE" != "true" ] && [ "$INITIAL_PRIVATE" != "false" ]; then
+            echo "::error::Could not confirm repository visibility from the workflow event. Stopping."
             exit 1
           fi
           curl -fsS --retry 2 -H "Authorization: Bearer $REPO_VISIBILITY_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY" |
-            python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r.get("private") is True and r.get("visibility")=="private" else 1)' ||
-            { echo "::error::Could not confirm repository is currently private. Stopping."; exit 1; }
+            python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if (r.get("private") is True and r.get("visibility")=="private") or (r.get("private") is False and r.get("visibility")=="public") else 1)' ||
+            { echo "::error::Could not confirm repository is currently public or private. Stopping."; exit 1; }
 
 
       - name: Resolve runner architecture
@@ -4868,23 +4871,23 @@ jobs:
           PY
 
 
-      - name: Require a private repository
+      - name: Confirm repository visibility
         env:
           REPO_VISIBILITY_TOKEN: ${{ github.token }}
           INITIAL_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
-          if [ "$INITIAL_PRIVATE" != "true" ]; then
-            echo "::error::This workflow is restricted to private repositories. Create your own private repository first."
+          if [ "$INITIAL_PRIVATE" != "true" ] && [ "$INITIAL_PRIVATE" != "false" ]; then
+            echo "::error::Could not confirm repository visibility from the workflow event. Stopping."
             exit 1
           fi
           curl -fsS --retry 2 -H "Authorization: Bearer $REPO_VISIBILITY_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY" |
-            python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if r.get("private") is True and r.get("visibility")=="private" else 1)' ||
-            { echo "::error::Could not confirm repository is currently private. Stopping."; exit 1; }
+            python3 -c 'import json,sys; r=json.load(sys.stdin); sys.exit(0 if (r.get("private") is True and r.get("visibility")=="private") or (r.get("private") is False and r.get("visibility")=="public") else 1)' ||
+            { echo "::error::Could not confirm repository is currently public or private. Stopping."; exit 1; }
 
-      - name: Upload private IPA artifact
+      - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: Megabonk-iOS-unsigned
