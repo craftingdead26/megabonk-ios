@@ -2,11 +2,11 @@
 
 This is a **personal builder for a compatible, legally obtained copy of Megabonk**. It reconstructs the game for iOS from your own PC files. The public project does not distribute game archives, compiled game IPAs, or credentials. The current template is based on the pipeline that successfully ran on iPhone 15; the single-ZIP input and source overlays were validated offline. A fresh end-to-end run of this exact template is still pending.
 
-## 1. Create a private repository
+## 1. Create a repository
 
-Create a new repository in your own GitHub account, choose **Private**, and initialize it with a README. Do not fork this repository into a public fork to build the game. A private repository is required because both the logs and resulting IPA must remain private.
+Create a repository in your own GitHub account and initialize it with a README. Both public and private repositories are supported. In a public repository, workflow logs and the resulting IPA artifact may be accessible to anyone who can access the repository; use a private repository if you need to keep them private.
 
-Open [build-ios.yml](../.github/workflows/build-ios.yml), choose Raw to copy its contents, and create **`.github/workflows/build-ios.yml`** in your new private repository. The workflow fetches the pinned public reconstruction tools and iOS feature overlays itself; copying the entire source repository is not necessary. Copy the latest workflow, since older templates pin older features.
+Open [build-ios.yml](../.github/workflows/build-ios.yml), choose Raw to copy its contents, and create **`.github/workflows/build-ios.yml`** in your repository. The workflow fetches the pinned public reconstruction tools and iOS feature overlays itself; copying the entire source repository is not necessary. Copy the latest workflow, since older templates pin older features.
 
 ## 2. Prepare your own game files
 
@@ -32,7 +32,7 @@ Keep this archive private. Do not commit the ZIP or any game files to the reposi
 
 ## 3. Set your repository secrets
 
-Open the private repository's **Settings → Secrets and variables → Actions → New repository secret**.
+Open the repository's **Settings → Secrets and variables → Actions → New repository secret**.
 
 | Secret | Value |
 | --- | --- |
@@ -56,7 +56,7 @@ The host can be Intel or ARM, but the exported app always targets **ARM64 iOS**.
 
 When the run completes successfully, open the run summary and download the **Megabonk-iOS-unsigned** artifact. Extract the artifact ZIP to obtain `Megabonk-RouteA-unsigned.ipa`. The artifact expires after three days. Use your preferred iOS signing/sideloading method; this pipeline does not supply a signing certificate.
 
-Keep the repository private, do not publish or redistribute the IPA, and delete the artifact once it is no longer needed. The workflow uploads only the IPA to GitHub Actions, not to a third-party host.
+The workflow uploads only the IPA to GitHub Actions, not to a third-party host. For a public repository, treat both the run logs and artifact as public: anyone with repository access may be able to download the IPA. Do not publish or redistribute it, and delete the artifact once it is no longer needed. Use a private repository when the IPA or build logs must remain private.
 
 ## Optional mods and launcher artwork
 
@@ -74,7 +74,7 @@ Use `operation: test-features` for Linux source-only tests without Unity credent
 
 - **Input hash mismatch:** Check that all files in the single ZIP are from the exact same compatible game version.
 - **Missing Windows root files:** ZIP the entire game folder, including the matching executables and IL2CPP assembly. The Data folder alone is not enough for reliable reconstruction.
-- **Missing Unity credentials or license error:** Check your private repository secrets and Unity account.
+- **Missing Unity credentials or license error:** Check your repository secrets and Unity account.
 - **Waiting for a runner:** Try the alternate Mac runner option. Do not cancel a healthy build merely to switch hosts.
 - **Runtime issue:** Test the game on device. Report the build step, device/iOS version, reproduction and sanitized logs. Never attach private URLs, credentials, or proprietary game archives.
 
