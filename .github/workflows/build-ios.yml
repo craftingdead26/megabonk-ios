@@ -164,6 +164,9 @@ jobs:
           INITIAL_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail
+          if [ "$INITIAL_PRIVATE" != "true" ]; then
+            echo "::error::This workflow is restricted to private repositories. Create your own private repository first."
+            exit 1
           fi
           curl -fsS --retry 2 -H "Authorization: Bearer $REPO_VISIBILITY_TOKEN" \
             -H "Accept: application/vnd.github+json" \
